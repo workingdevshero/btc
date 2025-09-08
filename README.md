@@ -6,7 +6,8 @@ A React Native application for checking Bitcoin addresses on blockchain.com with
 
 - ✅ Bitcoin address validation
 - 🔍 Search icon button to open addresses on blockchain.com
-- 📱 Local search history (stores up to 10 recent searches)
+- 📱 QR code scanner to scan Bitcoin addresses and bitcoin:// URLs
+- 📋 Local search history (stores up to 10 recent searches)
 - 📋 Tap on history items to quickly re-open addresses
 - 🎨 Clean, modern UI with Bitcoin orange theme
 
@@ -145,10 +146,26 @@ npm run android
 
 ## Usage
 
-1. Enter a valid Bitcoin address in the text field
-2. Tap the search icon (🔍) to validate and open the address on blockchain.com
-3. Recent searches are automatically saved and displayed below the input field
-4. Tap on any history item to quickly re-open that address
+1. **Manual Entry**: Enter a valid Bitcoin address in the text field
+2. **QR Code Scanning**: Tap the camera icon (📱) to scan QR codes containing Bitcoin addresses or bitcoin:// URLs
+3. **Search**: Tap the search icon (🔍) to validate and open the address on blockchain.com
+4. **History**: Recent searches are automatically saved and displayed below the input field
+5. **Quick Access**: Tap on any history item to quickly re-open that address
+
+### QR Code Support
+
+The app supports scanning:
+- **Direct Bitcoin addresses** (plain text QR codes)
+- **Bitcoin protocol URLs** (bitcoin:ADDRESS format)
+- **Payment URIs** (bitcoin:ADDRESS?amount=X format)
+
+When scanning, the app will:
+- Extract the Bitcoin address from the QR code
+- Validate the address format
+- Pre-fill the search field
+- Offer to immediately search the address
+
+**Note:** Camera permission will be requested when you first tap the QR scanner button. This is required to access your device's camera for scanning QR codes.
 
 ## Bitcoin Address Formats Supported
 
@@ -163,6 +180,8 @@ The app validates the following Bitcoin address formats:
 - `bitcoin-address-validation` - Bitcoin address validation
 - `react-native-safe-area-context` - Safe area handling
 - `@react-native-clipboard/clipboard` - Clipboard functionality (future use)
+- `react-native-qrcode-scanner` - QR code scanning functionality
+- `react-native-permissions` - Permission handling for camera access
 
 ## Architecture
 
