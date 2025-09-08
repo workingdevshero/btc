@@ -98,6 +98,16 @@ export const BTCSearchScreen: React.FC = () => {
     }
   }, [searchBitcoinAddress]);
 
+  const handleRemoveHistoryItem = useCallback(async (itemId: string) => {
+    try {
+      await SearchHistoryStorage.removeSearchHistoryItem(itemId);
+      // Refresh the history list
+      await loadSearchHistory();
+    } catch (error) {
+      Alert.alert('Error', 'Failed to remove item from history');
+    }
+  }, [loadSearchHistory]);
+
   const parseBitcoinAddress = useCallback((qrData: string): string | null => {
     // Handle bitcoin:// protocol
     if (qrData.startsWith('bitcoin:')) {
@@ -195,19 +205,28 @@ export const BTCSearchScreen: React.FC = () => {
   };
 
   const renderHistoryItem = useCallback(({ item }: { item: SearchHistoryItem }) => (
-    <TouchableOpacity
-      style={styles.historyItem}
-      onPress={() => handleHistoryItemPress(item)}
-      disabled={isLoading}
-    >
-      <Text style={styles.historyAddress} numberOfLines={1}>
-        {item.address}
-      </Text>
-      <Text style={styles.historyTimestamp}>
-        {new Date(item.timestamp).toLocaleDateString()}
-      </Text>
-    </TouchableOpacity>
-  ), [handleHistoryItemPress, isLoading]);
+    <View style={styles.historyItem}>
+      <TouchableOpacity
+        style={styles.historyContent}
+        onPress={() => handleHistoryItemPress(item)}
+        disabled={isLoading}
+      >
+        <Text style={styles.historyAddress} numberOfLines={1}>
+          {item.address}
+        </Text>
+        <Text style={styles.historyTimestamp}>
+          {new Date(item.timestamp).toLocaleDateString()}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.trashButton}
+        onPress={() => handleRemoveHistoryItem(item.id)}
+        disabled={isLoading}
+      >
+        <Icon name="delete" size={20} color="#666" />
+      </TouchableOpacity>
+    </View>
+  ), [handleHistoryItemPress, handleRemoveHistoryItem, isLoading]);
 
   return (
     <View style={styles.container}>
@@ -361,6 +380,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 1,
     borderColor: '#eee',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  historyContent: {
+    flex: 1,
+  },
+  trashButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
   },
   historyAddress: {
     fontSize: 14,

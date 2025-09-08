@@ -46,6 +46,16 @@ export class SearchHistoryStorage {
     }
   }
 
+  static async removeSearchHistoryItem(itemId: string): Promise<void> {
+    try {
+      const history = await this.getSearchHistory();
+      const filteredHistory = history.filter(item => item.id !== itemId);
+      await AsyncStorage.setItem(STORAGE_KEYS.SEARCH_HISTORY, JSON.stringify(filteredHistory));
+    } catch (error) {
+      console.error('Error removing search history item:', error);
+    }
+  }
+
   static async clearSearchHistory(): Promise<void> {
     try {
       await AsyncStorage.removeItem(STORAGE_KEYS.SEARCH_HISTORY);
