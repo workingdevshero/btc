@@ -249,6 +249,19 @@ export const BTCSearchScreen: React.FC = () => {
         </View>
       )}
 
+      {/* Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>
+          Powered by{' '}
+          <Text
+            style={styles.footerLink}
+            onPress={() => Linking.openURL('https://workingdevshero.com')}
+          >
+            Working Dev's Hero LLC
+          </Text>
+        </Text>
+      </View>
+
       <Modal
         visible={isQRScannerVisible}
         animationType="slide"
@@ -432,5 +445,19 @@ const styles = StyleSheet.create({
     borderColor: '#f7931a',
     borderRadius: 10,
     backgroundColor: 'transparent',
+  },
+  footer: {
+    marginTop: 'auto',
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+  },
+  footerLink: {
+    color: '#f7931a',
+    textDecorationLine: 'underline',
   },
 });
