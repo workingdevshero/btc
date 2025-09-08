@@ -41,6 +41,28 @@ export const BTCSearchScreen: React.FC = () => {
     loadSearchHistory();
   }, [loadSearchHistory]);
 
+  const searchBitcoinAddress = useCallback(async (bitcoinAddress: string) => {
+    try {
+      // Add to history
+      await SearchHistoryStorage.addSearchHistoryItem(bitcoinAddress.trim());
+
+      // Open blockchain.com
+      const blockchainUrl = `https://www.blockchain.com/explorer/addresses/BTC/${bitcoinAddress.trim()}`;
+      const supported = await Linking.canOpenURL(blockchainUrl);
+
+      if (supported) {
+        await Linking.openURL(blockchainUrl);
+      } else {
+        Alert.alert('Error', 'Unable to open blockchain explorer');
+      }
+
+      // Refresh history
+      await loadSearchHistory();
+    } catch (error) {
+      Alert.alert('Error', 'Failed to process search');
+    }
+  }, [loadSearchHistory]);
+
   const handleSearch = useCallback(async () => {
     if (!address.trim()) {
       Alert.alert('Error', 'Please enter a Bitcoin address');
@@ -56,51 +78,25 @@ export const BTCSearchScreen: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Add to history
-      await SearchHistoryStorage.addSearchHistoryItem(address.trim());
-
-      // Open blockchain.com
-      const blockchainUrl = `https://www.blockchain.com/explorer/addresses/BTC/${address.trim()}`;
-      const supported = await Linking.canOpenURL(blockchainUrl);
-
-      if (supported) {
-        await Linking.openURL(blockchainUrl);
-      } else {
-        Alert.alert('Error', 'Unable to open blockchain explorer');
-      }
-
-      // Refresh history
-      await loadSearchHistory();
-
-      // Clear input
+      await searchBitcoinAddress(address);
+      // Clear input after successful search
       setAddress('');
-    } catch (error) {
-      Alert.alert('Error', 'Failed to process search');
     } finally {
       setIsLoading(false);
     }
-  }, [address, loadSearchHistory]);
+  }, [address, searchBitcoinAddress]);
 
-  const handleHistoryItemPress = async (historyItem: SearchHistoryItem) => {
+  const handleHistoryItemPress = useCallback(async (historyItem: SearchHistoryItem) => {
     setIsLoading(true);
 
     try {
-      const blockchainUrl = `https://www.blockchain.com/explorer/addresses/BTC/${historyItem.address}`;
-      const supported = await Linking.canOpenURL(blockchainUrl);
-
-      if (supported) {
-        await Linking.openURL(blockchainUrl);
-      } else {
-        Alert.alert('Error', 'Unable to open blockchain explorer');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to open address');
+      await searchBitcoinAddress(historyItem.address);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [searchBitcoinAddress]);
 
-  const parseBitcoinAddress = (qrData: string): string | null => {
+  const parseBitcoinAddress = useCallback((qrData: string): string | null => {
     // Handle bitcoin:// protocol
     if (qrData.startsWith('bitcoin:')) {
       try {
@@ -117,10 +113,11 @@ export const BTCSearchScreen: React.FC = () => {
 
     // Handle direct Bitcoin addresses
     return qrData.trim();
-  };
+  }, []);
 
-  const handleQRCodeRead = useCallback((e: any) => {
+  const handleQRCodeRead = useCallback(async (e: any) => {
     setIsQRScannerVisible(false);
+    setIsProcessingQR(false); // Reset processing flag immediately
 
     const qrData = e.data;
     const extractedAddress = parseBitcoinAddress(qrData);
@@ -137,49 +134,25 @@ export const BTCSearchScreen: React.FC = () => {
       return;
     }
 
-    // Set the address and automatically search
+    // Set the address in the input field
     setAddress(extractedAddress);
     
-    // Trigger search automatically for valid Bitcoin address
-    setTimeout(async () => {
-      try {
-        // Add to history
-        await SearchHistoryStorage.addSearchHistoryItem(extractedAddress.trim());
-
-        // Open blockchain.com
-        const blockchainUrl = `https://www.blockchain.com/explorer/addresses/BTC/${extractedAddress.trim()}`;
-        const supported = await Linking.canOpenURL(blockchainUrl);
-
-        if (supported) {
-          await Linking.openURL(blockchainUrl);
-        } else {
-          Alert.alert('Error', 'Unable to open blockchain explorer');
-        }
-
-        // Refresh history
-        await loadSearchHistory();
-      } catch (error) {
-        Alert.alert('Error', 'Failed to process search');
-      }
-    }, 100); // Small delay to ensure state is updated
-  }, [loadSearchHistory]);
+    // Search immediately without waiting
+    await searchBitcoinAddress(extractedAddress);
+  }, [searchBitcoinAddress, parseBitcoinAddress]);
 
   // Code scanner hook using built-in vision-camera scanner
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
     onCodeScanned: useCallback((codes) => {
-      if (isProcessingQR) return; // Prevent multiple scans
+      if (isProcessingQR || !isQRScannerVisible) return; // Prevent multiple scans and scanning when modal is closed
       
-      setIsProcessingQR(true);
       const qrData = codes[0]?.value;
-      
       if (qrData) {
+        setIsProcessingQR(true); // Set flag to prevent duplicate scans
         handleQRCodeRead({ data: qrData });
       }
-      
-      // Reset processing flag after a delay
-      setTimeout(() => setIsProcessingQR(false), 2000);
-    }, [isProcessingQR, handleQRCodeRead]),
+    }, [isProcessingQR, isQRScannerVisible, handleQRCodeRead]),
   });
 
   const openQRScanner = async () => {
@@ -211,15 +184,15 @@ export const BTCSearchScreen: React.FC = () => {
         }
       }
 
+      setIsProcessingQR(false); // Reset processing flag before opening scanner
       setIsQRScannerVisible(true);
-      setIsProcessingQR(false); // Reset processing flag
     } catch (error) {
       console.error('Camera permission error:', error);
       Alert.alert('Error', `Failed to request camera permission: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
-  const renderHistoryItem = ({ item }: { item: SearchHistoryItem }) => (
+  const renderHistoryItem = useCallback(({ item }: { item: SearchHistoryItem }) => (
     <TouchableOpacity
       style={styles.historyItem}
       onPress={() => handleHistoryItemPress(item)}
@@ -232,7 +205,7 @@ export const BTCSearchScreen: React.FC = () => {
         {new Date(item.timestamp).toLocaleDateString()}
       </Text>
     </TouchableOpacity>
-  );
+  ), [handleHistoryItemPress, isLoading]);
 
   return (
     <View style={styles.container}>
