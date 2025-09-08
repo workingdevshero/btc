@@ -1,97 +1,101 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BTC Balance Checker
 
-# Getting Started
+A React Native application for checking Bitcoin addresses on blockchain.com with local search history.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- ✅ Bitcoin address validation
+- 🔍 Search icon button to open addresses on blockchain.com
+- 📱 Local search history (stores up to 10 recent searches)
+- 📋 Tap on history items to quickly re-open addresses
+- 🎨 Clean, modern UI with Bitcoin orange theme
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Getting Started
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### Prerequisites
 
-```sh
-# Using npm
+- Node.js (v14 or later)
+- npm or yarn
+- React Native development environment
+- Xcode (for iOS) or Android Studio (for Android)
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd BTCChecker
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. For iOS, install CocoaPods dependencies:
+```bash
+cd ios && pod install && cd ..
+```
+
+### Running the App
+
+1. Start the Metro bundler:
+```bash
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+2. Run on iOS:
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+3. Run on Android:
+```bash
+npm run android
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Usage
 
-## Step 3: Modify your app
+1. Enter a valid Bitcoin address in the text field
+2. Tap the search icon (🔍) to validate and open the address on blockchain.com
+3. Recent searches are automatically saved and displayed below the input field
+4. Tap on any history item to quickly re-open that address
 
-Now that you have successfully run the app, let's make changes!
+## Bitcoin Address Formats Supported
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+The app validates the following Bitcoin address formats:
+- Legacy addresses (P2PKH): `1...`
+- Pay-to-Script-Hash (P2SH): `3...`
+- Bech32 (SegWit): `bc1...`
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Dependencies
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- `@react-native-async-storage/async-storage` - Local storage for search history
+- `bitcoin-address-validation` - Bitcoin address validation
+- `react-native-safe-area-context` - Safe area handling
+- `@react-native-clipboard/clipboard` - Clipboard functionality (future use)
 
-## Congratulations! :tada:
+## Architecture
 
-You've successfully run and modified your React Native App. :partying_face:
+```
+src/
+├── components/
+│   └── BTCSearchScreen.tsx    # Main screen component
+├── types/
+│   └── index.ts              # TypeScript type definitions
+└── utils/
+    ├── btcValidation.ts      # Bitcoin address validation
+    └── storage.ts           # AsyncStorage wrapper for search history
+```
 
-### Now what?
+## Contributing
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-# Troubleshooting
+## License
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+This project is licensed under the MIT License.
