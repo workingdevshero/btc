@@ -17,6 +17,8 @@ import {
   useCameraDevice,
   useCodeScanner,
 } from 'react-native-vision-camera';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import IonIcon from 'react-native-vector-icons/Ionicons';
 import { SearchHistoryItem } from '../types';
 import { validateBitcoinAddress } from '../utils/btcValidation';
 import { SearchHistoryStorage } from '../utils/storage';
@@ -224,16 +226,18 @@ export const BTCSearchScreen: React.FC = () => {
           onPress={handleSearch}
           disabled={isLoading}
         >
-          <Text style={styles.searchButtonText}>
-            {isLoading ? '...' : '🔍'}
-          </Text>
+          {isLoading ? (
+            <Text style={styles.searchButtonText}>...</Text>
+          ) : (
+            <Icon name="search" size={24} color="white" />
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.qrButton, isLoading && styles.qrButtonDisabled]}
           onPress={openQRScanner}
           disabled={isLoading}
         >
-          <Text style={styles.qrButtonText}>📱</Text>
+          <IonIcon name="qr-code" size={24} color="white" />
         </TouchableOpacity>
       </View>
 
@@ -337,8 +341,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   searchButtonText: {
-    fontSize: 20,
+    fontSize: 14,
     color: 'white',
+    fontWeight: '600',
   },
   historyContainer: {
     flex: 1,
@@ -380,8 +385,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   qrButtonText: {
-    fontSize: 20,
+    fontSize: 14,
     color: 'white',
+    fontWeight: '600',
   },
   qrContainer: {
     flex: 1,

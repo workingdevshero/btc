@@ -6,7 +6,7 @@ A React Native application for checking Bitcoin addresses on blockchain.com with
 
 - ✅ Bitcoin address validation
 - 🔍 Search icon button to open addresses on blockchain.com
-- 📱 QR code scanner to scan Bitcoin addresses and bitcoin:// URLs
+- 📷 QR code scanner to scan Bitcoin addresses and bitcoin:// URLs
 - 📋 Local search history (stores up to 10 recent searches)
 - 📋 Tap on history items to quickly re-open addresses
 - 🎨 Clean, modern UI with Bitcoin orange theme
@@ -147,8 +147,8 @@ npm run android
 ## Usage
 
 1. **Manual Entry**: Enter a valid Bitcoin address in the text field
-2. **QR Code Scanning**: Tap the camera icon (📱) to scan QR codes containing Bitcoin addresses or bitcoin:// URLs
-3. **Search**: Tap the search icon (🔍) to validate and open the address on blockchain.com
+2. **QR Code Scanning**: Tap the QR code icon to scan QR codes containing Bitcoin addresses or bitcoin:// URLs
+3. **Search**: Tap the search icon to validate and open the address on blockchain.com
 4. **History**: Recent searches are automatically saved and displayed below the input field
 5. **Quick Access**: Tap on any history item to quickly re-open that address
 
