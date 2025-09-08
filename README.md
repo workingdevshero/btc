@@ -14,17 +14,19 @@ A React Native application for checking Bitcoin addresses on blockchain.com with
 
 ### Prerequisites
 
-- Node.js (v14 or later)
+- Node.js (v20 or later)
 - npm or yarn
 - React Native development environment
-- Xcode (for iOS) or Android Studio (for Android)
+- Xcode 15+ (for iOS development)
+- Apple Developer Account (for physical device testing)
+- Physical iPhone or iPad running iOS 12.0+
 
 ### Installation
 
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd BTCChecker
+cd btc-checker
 ```
 
 2. Install dependencies:
@@ -36,6 +38,93 @@ npm install
 ```bash
 cd ios && pod install && cd ..
 ```
+
+### Running on iPhone
+
+#### Method 1: Using npm scripts (Recommended)
+
+1. **Start Metro bundler:**
+```bash
+npm start
+```
+
+2. **Connect your iPhone** to your Mac via USB cable
+
+3. **Run on device:**
+```bash
+npm run ios -- --device
+```
+   - This will build and install the app on your connected iPhone
+   - Make sure your iPhone is unlocked and you trust the computer
+
+#### Method 2: Using Xcode (For more control)
+
+1. **Open Xcode project:**
+```bash
+open ios/btc-checker.xcworkspace
+```
+
+2. **Select your device:**
+   - In Xcode, click on the device dropdown (top center)
+   - Select your connected iPhone
+
+3. **Configure signing:**
+   - Go to "Signing & Capabilities" tab
+   - Select your Apple Developer account/team
+   - Choose a provisioning profile
+
+4. **Run the app:**
+   - Click the ▶️ button or press `Cmd + R`
+   - The app will build and install on your iPhone
+
+#### Method 3: Using React Native CLI directly
+
+```bash
+# Build for device
+npx react-native run-ios --device
+
+# Or specify device name
+npx react-native run-ios --device "Your iPhone Name"
+```
+
+### iPhone Setup Checklist
+
+Before running on your iPhone, ensure:
+
+- ✅ **Developer Mode** is enabled on your iPhone (Settings → Privacy & Security → Developer Mode)
+- ✅ **Trust Computer** when prompted on your iPhone
+- ✅ **Apple Developer Account** is configured in Xcode
+- ✅ **USB Debugging** is enabled
+- ✅ **iOS Deployment Target** matches your device (check in Xcode project settings)
+
+### Troubleshooting iPhone Issues
+
+**"No devices found" error:**
+```bash
+# Check connected devices
+xcrun devicectl list devices
+
+# Or use Xcode Device Manager
+# Xcode → Window → Devices and Simulators
+```
+
+**Build failures:**
+```bash
+# Clean build
+cd ios && rm -rf build && cd ..
+npm run ios -- --device
+```
+
+**Metro bundler issues:**
+```bash
+# Reset Metro cache
+npm start -- --reset-cache
+```
+
+**Permission errors:**
+- Make sure Xcode has permission to access your iOS device
+- Try unplugging and replugging your iPhone
+- Restart Xcode and your iPhone
 
 ### Running the App
 

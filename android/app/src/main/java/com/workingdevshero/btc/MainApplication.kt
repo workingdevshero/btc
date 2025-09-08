@@ -1,4 +1,4 @@
-package com.btcchecker
+package com.workingdevshero.btc
 
 import android.app.Application
 import com.facebook.react.PackageList
