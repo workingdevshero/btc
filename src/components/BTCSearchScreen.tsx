@@ -234,6 +234,7 @@ export const BTCSearchScreen: React.FC = () => {
         <TextInput
           style={styles.textInput}
           placeholder="Enter Bitcoin address or scan QR code"
+          placeholderTextColor="#999"
           value={address}
           onChangeText={setAddress}
           autoCapitalize="none"
