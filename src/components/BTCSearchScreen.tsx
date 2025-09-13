@@ -19,9 +19,11 @@ import {
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import IonIcon from 'react-native-vector-icons/Ionicons';
-import { SearchHistoryItem } from '../types';
+import { SearchHistoryItem, WalletBalanceData } from '../types';
 import { validateBitcoinAddress } from '../utils/btcValidation';
 import { SearchHistoryStorage } from '../utils/storage';
+import { getWalletBalanceData } from '../utils/api';
+import { BalanceModal } from './BalanceModal';
 
 export const BTCSearchScreen: React.FC = () => {
   const [address, setAddress] = useState('');
@@ -29,6 +31,10 @@ export const BTCSearchScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isQRScannerVisible, setIsQRScannerVisible] = useState(false);
   const [isProcessingQR, setIsProcessingQR] = useState(false);
+  const [isBalanceModalVisible, setIsBalanceModalVisible] = useState(false);
+  const [balanceData, setBalanceData] = useState<WalletBalanceData | null>(null);
+  const [isBalanceLoading, setIsBalanceLoading] = useState(false);
+  const [balanceCheckAddress, setBalanceCheckAddress] = useState('');
 
   // Vision Camera hooks
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -43,25 +49,14 @@ export const BTCSearchScreen: React.FC = () => {
     loadSearchHistory();
   }, [loadSearchHistory]);
 
-  const searchBitcoinAddress = useCallback(async (bitcoinAddress: string) => {
+  const addToSearchHistory = useCallback(async (bitcoinAddress: string) => {
     try {
       // Add to history
       await SearchHistoryStorage.addSearchHistoryItem(bitcoinAddress.trim());
-
-      // Open blockchain.com
-      const blockchainUrl = `https://www.blockchain.com/explorer/addresses/BTC/${bitcoinAddress.trim()}`;
-      const supported = await Linking.canOpenURL(blockchainUrl);
-
-      if (supported) {
-        await Linking.openURL(blockchainUrl);
-      } else {
-        Alert.alert('Error', 'Unable to open blockchain explorer');
-      }
-
       // Refresh history
       await loadSearchHistory();
     } catch (error) {
-      Alert.alert('Error', 'Failed to process search');
+      Alert.alert('Error', 'Failed to add to search history');
     }
   }, [loadSearchHistory]);
 
@@ -80,23 +75,58 @@ export const BTCSearchScreen: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await searchBitcoinAddress(address);
+      // Check balance instead of opening browser
+      setBalanceCheckAddress(address.trim());
+      setIsBalanceModalVisible(true);
+      setIsBalanceLoading(true);
+      setBalanceData(null);
+
+      try {
+        // Add to search history
+        await addToSearchHistory(address.trim());
+
+        const data = await getWalletBalanceData(address.trim());
+        setBalanceData(data);
+      } catch (error) {
+        Alert.alert('Error', 'Failed to fetch balance data. Please try again.');
+        console.error('Balance check error:', error);
+      } finally {
+        setIsBalanceLoading(false);
+      }
       // Clear input after successful search
       setAddress('');
     } finally {
       setIsLoading(false);
     }
-  }, [address, searchBitcoinAddress]);
+  }, [address, addToSearchHistory]);
 
   const handleHistoryItemPress = useCallback(async (historyItem: SearchHistoryItem) => {
     setIsLoading(true);
 
     try {
-      await searchBitcoinAddress(historyItem.address);
+      // Check balance instead of opening browser
+      setBalanceCheckAddress(historyItem.address);
+      setIsBalanceModalVisible(true);
+      setIsBalanceLoading(true);
+      setBalanceData(null);
+
+      try {
+        // Add to search history
+        await addToSearchHistory(historyItem.address);
+
+        const data = await getWalletBalanceData(historyItem.address);
+        setBalanceData(data);
+      } catch (error) {
+        Alert.alert('Error', 'Failed to fetch balance data. Please try again.');
+        console.error('Balance check error:', error);
+      } finally {
+        setIsBalanceLoading(false);
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [searchBitcoinAddress]);
+  }, [addToSearchHistory]);
+
 
   const handleRemoveHistoryItem = useCallback(async (itemId: string) => {
     try {
@@ -148,10 +178,26 @@ export const BTCSearchScreen: React.FC = () => {
 
     // Set the address in the input field
     setAddress(extractedAddress);
-    
-    // Search immediately without waiting
-    await searchBitcoinAddress(extractedAddress);
-  }, [searchBitcoinAddress, parseBitcoinAddress]);
+
+    // Check balance immediately without waiting
+    setBalanceCheckAddress(extractedAddress);
+    setIsBalanceModalVisible(true);
+    setIsBalanceLoading(true);
+    setBalanceData(null);
+
+    try {
+      // Add to search history
+      await addToSearchHistory(extractedAddress);
+
+      const data = await getWalletBalanceData(extractedAddress);
+      setBalanceData(data);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to fetch balance data. Please try again.');
+      console.error('Balance check error:', error);
+    } finally {
+      setIsBalanceLoading(false);
+    }
+  }, [addToSearchHistory, parseBitcoinAddress]);
 
   // Code scanner hook using built-in vision-camera scanner
   const codeScanner = useCodeScanner({
@@ -233,7 +279,7 @@ export const BTCSearchScreen: React.FC = () => {
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.textInput}
-          placeholder="Enter Bitcoin address or scan QR code"
+          placeholder="Enter Bitcoin address to check balance"
           placeholderTextColor="#999"
           value={address}
           onChangeText={setAddress}
@@ -263,7 +309,7 @@ export const BTCSearchScreen: React.FC = () => {
 
       {searchHistory.length > 0 && (
         <View style={styles.historyContainer}>
-          <Text style={styles.historyTitle}>Recent Searches</Text>
+          <Text style={styles.historyTitle}>Recent Balance Checks</Text>
           <FlatList
             data={searchHistory}
             keyExtractor={(item) => item.id}
@@ -323,6 +369,14 @@ export const BTCSearchScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+
+      <BalanceModal
+        visible={isBalanceModalVisible}
+        onClose={() => setIsBalanceModalVisible(false)}
+        balanceData={balanceData}
+        isLoading={isBalanceLoading}
+        address={balanceCheckAddress}
+      />
     </View>
   );
 };

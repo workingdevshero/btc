@@ -5,11 +5,12 @@
  * @format
  */
 
-import { StatusBar, StyleSheet, View, Text, Image, Animated } from 'react-native';
+import { StatusBar, StyleSheet, Text, Image, Animated, AppState } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import BootSplash from 'react-native-bootsplash';
 import { useEffect, useState } from 'react';
 import { BTCSearchScreen } from './src/components/BTCSearchScreen';
+import { refreshPriceCache } from './src/utils/api';
 
 function App() {
   const [showCustomSplash, setShowCustomSplash] = useState(true);
@@ -19,7 +20,15 @@ function App() {
     const init = async () => {
       // Hide the native splash immediately
       await BootSplash.hide({ fade: false });
-      
+
+      // Fetch initial Bitcoin price
+      try {
+        await refreshPriceCache();
+        console.log('Initial Bitcoin price cached');
+      } catch (error) {
+        console.error('Failed to fetch initial Bitcoin price:', error);
+      }
+
       // Show our custom splash for 2 seconds, then fade out
       setTimeout(() => {
         Animated.timing(fadeAnim, {
@@ -34,6 +43,22 @@ function App() {
 
     init();
   }, [fadeAnim]);
+
+  // Refresh price cache when app becomes active
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        // App has come to the foreground, refresh price cache
+        refreshPriceCache().catch(error => {
+          console.error('Failed to refresh Bitcoin price on app resume:', error);
+        });
+      }
+    });
+
+    return () => {
+      subscription?.remove();
+    };
+  }, []);
 
   if (showCustomSplash) {
     return (
