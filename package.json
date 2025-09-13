@@ -1,6 +1,6 @@
 {
   "name": "btc-checker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
@@ -11,15 +11,10 @@
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
-    "@react-native-clipboard/clipboard": "^1.16.3",
-    "@react-native/new-app-screen": "0.81.1",
-    "@react-native/virtualized-lists": "^0.81.1",
-    "anser": "^2.3.2",
     "bitcoin-address-validation": "^3.0.0",
     "react": "19.1.0",
     "react-native": "0.81.1",
     "react-native-bootsplash": "^6.3.11",
-    "react-native-permissions": "^3.10.1",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-vector-icons": "^10.3.0",
     "react-native-vision-camera": "^4.7.2"

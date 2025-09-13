@@ -1,15 +1,16 @@
 # BTC Balance Checker
 
-A React Native application for checking Bitcoin addresses on blockchain.com with local search history.
+A React Native application for checking Bitcoin addresses using mempool.space API with local search history.
 
 ## Features
 
 - ✅ Bitcoin address validation
-- 🔍 Search icon button to open addresses on blockchain.com
+- 💰 Real-time Bitcoin balance checking using mempool.space API
 - 📷 QR code scanner to scan Bitcoin addresses and bitcoin:// URLs
 - 📋 Local search history (stores up to 10 recent searches)
-- 📋 Tap on history items to quickly re-open addresses
+- 📋 Tap on history items to quickly check balances again
 - 🎨 Clean, modern UI with Bitcoin orange theme
+- 💱 Live BTC/USD price conversion
 
 ## Getting Started
 
@@ -148,9 +149,10 @@ npm run android
 
 1. **Manual Entry**: Enter a valid Bitcoin address in the text field
 2. **QR Code Scanning**: Tap the QR code icon to scan QR codes containing Bitcoin addresses or bitcoin:// URLs
-3. **Search**: Tap the search icon to validate and open the address on blockchain.com
+3. **Search**: Tap the search icon to validate and check the balance of the Bitcoin address
 4. **History**: Recent searches are automatically saved and displayed below the input field
-5. **Quick Access**: Tap on any history item to quickly re-open that address
+5. **Quick Access**: Tap on any history item to quickly check its balance again
+6. **Balance View**: View BTC balance, satoshi count, USD value, and current BTC/USD exchange rate
 
 ### QR Code Support
 
@@ -179,9 +181,9 @@ The app validates the following Bitcoin address formats:
 - `@react-native-async-storage/async-storage` - Local storage for search history
 - `bitcoin-address-validation` - Bitcoin address validation
 - `react-native-safe-area-context` - Safe area handling
-- `@react-native-clipboard/clipboard` - Clipboard functionality (future use)
-- `react-native-qrcode-scanner` - QR code scanning functionality
-- `react-native-permissions` - Permission handling for camera access
+- `react-native-vector-icons` - Icons (MaterialIcons, Ionicons)
+- `react-native-vision-camera` - QR code scanning functionality
+- `react-native-bootsplash` - Splash screen
 
 ## Architecture
 
