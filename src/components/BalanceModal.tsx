@@ -6,10 +6,15 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Linking,
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { WalletBalanceData } from '../types';
+import { Footer } from './Footer';
+
+// An iPhone SE is 667 tall, and the next taller iPhone 812
+const SHORT_SCREEN_HEIGHT = 700;
 
 interface BalanceModalProps {
   visible: boolean;
@@ -26,6 +31,8 @@ export const BalanceModal: React.FC<BalanceModalProps> = ({
   isLoading,
   address,
 }) => {
+  const isShortScreen = useWindowDimensions().height < SHORT_SCREEN_HEIGHT;
+
   const formatBalance = (balance: number, decimals: number = 8): string => {
     return balance.toFixed(decimals);
   };
@@ -68,7 +75,14 @@ export const BalanceModal: React.FC<BalanceModalProps> = ({
             <Text style={styles.loadingText}>Fetching balance...</Text>
           </View>
         ) : balanceData ? (
-          <View style={styles.balanceContainer}>
+          <ScrollView
+            style={styles.balanceScroll}
+            contentContainerStyle={[
+              styles.balanceContainer,
+              isShortScreen && styles.balanceContainerShort,
+            ]}
+            alwaysBounceVertical={false}
+          >
             {/* BTC Balance */}
             <View style={styles.balanceCard}>
               <View style={styles.balanceHeader}>
@@ -108,7 +122,7 @@ export const BalanceModal: React.FC<BalanceModalProps> = ({
                 </Text>
               </View>
             )}
-          </View>
+          </ScrollView>
         ) : (
           <View style={styles.errorContainer}>
             <Icon name="error" size={48} color="#f44336" />
@@ -119,18 +133,11 @@ export const BalanceModal: React.FC<BalanceModalProps> = ({
           </View>
         )}
 
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            Data provided by{' '}
-            <Text
-              style={styles.footerLink}
-              onPress={() => Linking.openURL('https://mempool.space')}
-            >
-              mempool.space
-            </Text>
-          </Text>
-        </View>
+        <Footer
+          label="Data provided by"
+          linkText="mempool.space"
+          url="https://mempool.space"
+        />
       </View>
     </Modal>
   );
@@ -189,15 +196,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
-  balanceContainer: {
+  balanceScroll: {
     flex: 1,
+  },
+  balanceContainer: {
     padding: 20,
+    paddingBottom: 8, // room for the last card's shadow
+    gap: 15,
+  },
+  balanceContainerShort: {
+    paddingTop: 8,
+    gap: 10,
   },
   balanceCard: {
     backgroundColor: 'white',
     padding: 20,
     borderRadius: 12,
-    marginBottom: 15,
     borderWidth: 1,
     borderColor: '#eee',
     shadowColor: '#000',
@@ -213,7 +227,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     padding: 20,
     borderRadius: 12,
-    marginBottom: 15,
     borderWidth: 1,
     borderColor: '#eee',
     shadowColor: '#000',
@@ -279,19 +292,6 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
-  },
-  footer: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-  },
-  footerLink: {
-    color: '#f7931a',
-    textDecorationLine: 'underline',
   },
 });
 

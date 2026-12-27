@@ -194,6 +194,7 @@ src/
 │   ├── BTCSearchScreen.tsx    # Main screen component
 │   ├── BalanceModal.tsx       # Balance sheet for one address
 │   ├── EmptyState.tsx         # Shown while there is no search history
+│   ├── Footer.tsx             # The credit at the bottom of a screen
 │   └── SplashScreen.tsx       # The burst, the hero and the name
 ├── types/
 │   └── index.ts              # TypeScript type definitions

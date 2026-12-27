@@ -88,7 +88,10 @@ function App() {
         onPress={() => Keyboard.dismiss()}
         accessible={false}
       >
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView
+          style={styles.container}
+          edges={['top', 'left', 'right']}
+        >
           <BTCSearchScreen />
         </SafeAreaView>
       </Pressable>

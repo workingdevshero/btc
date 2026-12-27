@@ -27,6 +27,7 @@ import { SearchHistoryStorage } from '../utils/storage';
 import { getWalletBalanceData } from '../utils/api';
 import { BalanceModal } from './BalanceModal';
 import { EmptyState } from './EmptyState';
+import { Footer } from './Footer';
 
 export const BTCSearchScreen: React.FC = () => {
   const [address, setAddress] = useState('');
@@ -312,18 +313,11 @@ export const BTCSearchScreen: React.FC = () => {
         </View>
       )}
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Powered by{' '}
-          <Text
-            style={styles.footerLink}
-            onPress={() => Linking.openURL('https://workingdevshero.com')}
-          >
-            Working Dev's Hero LLC
-          </Text>
-        </Text>
-      </View>
+      <Footer
+        label="Powered by"
+        linkText="Working Dev's Hero LLC"
+        url="https://workingdevshero.com"
+      />
 
       <Modal
         visible={isQRScannerVisible}
@@ -378,6 +372,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
+    paddingBottom: 0, // the footer has its own
     backgroundColor: '#f5f5f5',
   },
   searchContainer: {
@@ -530,19 +525,5 @@ const styles = StyleSheet.create({
     borderColor: '#f7931a',
     borderRadius: 10,
     backgroundColor: 'transparent',
-  },
-  footer: {
-    marginTop: 'auto',
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  footerLink: {
-    color: '#f7931a',
-    textDecorationLine: 'underline',
   },
 });
