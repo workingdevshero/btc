@@ -6,6 +6,7 @@ import RNBootSplash
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  // The scene delegate sets this. React Native reads it when the phone rotates.
   var window: UIWindow?
 
   var reactNativeDelegate: ReactNativeDelegate?
@@ -22,15 +23,35 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "btc-checker",
-      in: window,
-      launchOptions: launchOptions
-    )
-
     return true
+  }
+}
+
+// Apps built with the iOS 27 SDK don't launch without a scene delegate.
+// Info.plist names this class in UIApplicationSceneManifest.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard
+      let windowScene = scene as? UIWindowScene,
+      let appDelegate = UIApplication.shared.delegate as? AppDelegate
+    else {
+      return
+    }
+
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    appDelegate.window = window
+
+    appDelegate.reactNativeFactory?.startReactNative(
+      withModuleName: "btc-checker",
+      in: window
+    )
   }
 }
 

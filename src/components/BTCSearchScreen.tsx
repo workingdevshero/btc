@@ -7,6 +7,7 @@ import {
   FlatList,
   StyleSheet,
   Alert,
+  Keyboard,
   Linking,
   Modal,
   Platform,
@@ -21,13 +22,17 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import { SearchHistoryItem, WalletBalanceData } from '../types';
 import { validateBitcoinAddress } from '../utils/btcValidation';
+import { readAddressFromQRCode } from '../utils/qrCode';
 import { SearchHistoryStorage } from '../utils/storage';
 import { getWalletBalanceData } from '../utils/api';
 import { BalanceModal } from './BalanceModal';
+import { EmptyState } from './EmptyState';
+import { Footer } from './Footer';
 
 export const BTCSearchScreen: React.FC = () => {
   const [address, setAddress] = useState('');
-  const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
+  // null until the saved history has been read, so the empty state can't flash first
+  const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isQRScannerVisible, setIsQRScannerVisible] = useState(false);
   const [isProcessingQR, setIsProcessingQR] = useState(false);
@@ -61,6 +66,8 @@ export const BTCSearchScreen: React.FC = () => {
   }, [loadSearchHistory]);
 
   const handleSearch = useCallback(async () => {
+    Keyboard.dismiss();
+
     if (!address.trim()) {
       Alert.alert('Error', 'Please enter a Bitcoin address');
       return;
@@ -101,6 +108,7 @@ export const BTCSearchScreen: React.FC = () => {
   }, [address, addToSearchHistory]);
 
   const handleHistoryItemPress = useCallback(async (historyItem: SearchHistoryItem) => {
+    Keyboard.dismiss();
     setIsLoading(true);
 
     try {
@@ -127,8 +135,8 @@ export const BTCSearchScreen: React.FC = () => {
     }
   }, [addToSearchHistory]);
 
-
   const handleRemoveHistoryItem = useCallback(async (itemId: string) => {
+    Keyboard.dismiss();
     try {
       await SearchHistoryStorage.removeSearchHistoryItem(itemId);
       // Refresh the history list
@@ -138,31 +146,12 @@ export const BTCSearchScreen: React.FC = () => {
     }
   }, [loadSearchHistory]);
 
-  const parseBitcoinAddress = useCallback((qrData: string): string | null => {
-    // Handle bitcoin:// protocol
-    if (qrData.startsWith('bitcoin:')) {
-      try {
-        // Extract address from bitcoin:ADDRESS or bitcoin:ADDRESS?amount=X
-        const url = new URL(qrData);
-        const pathname = (url as any).pathname;
-        return pathname?.substring(1) || null; // Remove leading slash
-      } catch (error) {
-        // If URL parsing fails, try to extract address directly
-        const addressMatch = qrData.match(/bitcoin:([a-zA-Z0-9]+)/);
-        return addressMatch ? addressMatch[1] : null;
-      }
-    }
-
-    // Handle direct Bitcoin addresses
-    return qrData.trim();
-  }, []);
-
   const handleQRCodeRead = useCallback(async (e: any) => {
     setIsQRScannerVisible(false);
     setIsProcessingQR(false); // Reset processing flag immediately
 
     const qrData = e.data;
-    const extractedAddress = parseBitcoinAddress(qrData);
+    const extractedAddress = readAddressFromQRCode(qrData);
 
     if (!extractedAddress) {
       Alert.alert('Error', 'Please enter a Bitcoin address');
@@ -197,7 +186,7 @@ export const BTCSearchScreen: React.FC = () => {
     } finally {
       setIsBalanceLoading(false);
     }
-  }, [addToSearchHistory, parseBitcoinAddress]);
+  }, [addToSearchHistory]);
 
   // Code scanner hook using built-in vision-camera scanner
   const codeScanner = useCodeScanner({
@@ -214,6 +203,7 @@ export const BTCSearchScreen: React.FC = () => {
   });
 
   const openQRScanner = async () => {
+    Keyboard.dismiss();
     try {
       if (!device) {
         Alert.alert('Error', 'Camera not available');
@@ -307,7 +297,9 @@ export const BTCSearchScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {searchHistory.length > 0 && (
+      {searchHistory?.length === 0 && <EmptyState />}
+
+      {searchHistory !== null && searchHistory.length > 0 && (
         <View style={styles.historyContainer}>
           <Text style={styles.historyTitle}>Recent Balance Checks</Text>
           <FlatList
@@ -315,22 +307,17 @@ export const BTCSearchScreen: React.FC = () => {
             keyExtractor={(item) => item.id}
             renderItem={renderHistoryItem}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            onScrollBeginDrag={() => Keyboard.dismiss()}
           />
         </View>
       )}
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Powered by{' '}
-          <Text
-            style={styles.footerLink}
-            onPress={() => Linking.openURL('https://workingdevshero.com')}
-          >
-            Working Dev's Hero LLC
-          </Text>
-        </Text>
-      </View>
+      <Footer
+        label="Powered by"
+        linkText="Working Dev's Hero LLC"
+        url="https://workingdevshero.com"
+      />
 
       <Modal
         visible={isQRScannerVisible}
@@ -385,6 +372,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
+    paddingBottom: 0, // the footer has its own
     backgroundColor: '#f5f5f5',
   },
   searchContainer: {
@@ -537,19 +525,5 @@ const styles = StyleSheet.create({
     borderColor: '#f7931a',
     borderRadius: 10,
     backgroundColor: 'transparent',
-  },
-  footer: {
-    marginTop: 'auto',
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  footerLink: {
-    color: '#f7931a',
-    textDecorationLine: 'underline',
   },
 });

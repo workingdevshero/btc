@@ -21,5 +21,6 @@ export interface BitcoinPriceData {
 export interface WalletBalanceData {
   balance: number; // Balance in satoshis
   btcBalance: number; // Balance in BTC
-  usdBalance: number; // Balance in USD
+  usdBalance: number | null; // Balance in USD, or null without a price
+  usdPrice: number | null; // USD per BTC, or null when the service has no price
 }

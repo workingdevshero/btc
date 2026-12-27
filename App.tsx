@@ -1,16 +1,26 @@
 /**
- * BTC Balance Checker App
- * Check Bitcoin addresses on blockchain.com
+ * WDH BTC
+ * Look up the balance of a Bitcoin address with mempool.space
  *
  * @format
  */
 
-import { StatusBar, StyleSheet, Text, Image, Animated, AppState } from 'react-native';
+import {
+  StatusBar,
+  StyleSheet,
+  Animated,
+  AppState,
+  Keyboard,
+  Pressable,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import BootSplash from 'react-native-bootsplash';
 import { useEffect, useState } from 'react';
 import { BTCSearchScreen } from './src/components/BTCSearchScreen';
+import { SplashScreen } from './src/components/SplashScreen';
 import { refreshPriceCache } from './src/utils/api';
+
+const BACKGROUND_COLOR = '#f5f5f5';
 
 function App() {
   const [showCustomSplash, setShowCustomSplash] = useState(true);
@@ -18,9 +28,6 @@ function App() {
 
   useEffect(() => {
     const init = async () => {
-      // Hide the native splash immediately
-      await BootSplash.hide({ fade: false });
-
       // Fetch initial Bitcoin price
       try {
         await refreshPriceCache();
@@ -29,7 +36,7 @@ function App() {
         console.error('Failed to fetch initial Bitcoin price:', error);
       }
 
-      // Show our custom splash for 2 seconds, then fade out
+      // Show the splash for 2 seconds, then fade out
       setTimeout(() => {
         Animated.timing(fadeAnim, {
           toValue: 0,
@@ -62,24 +69,32 @@ function App() {
 
   if (showCustomSplash) {
     return (
-      <Animated.View style={[styles.splashContainer, { opacity: fadeAnim }]}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-        <Image 
-          source={require('./assets/bootsplash/logo.png')} 
-          style={styles.splashLogo}
-          resizeMode="contain"
-        />
-        <Text style={styles.splashText}>BTC Checker</Text>
-      </Animated.View>
+      // Without the outer view, the fade would show the system's white or black
+      <View style={styles.container}>
+        <Animated.View style={[styles.splash, { opacity: fadeAnim }]}>
+          <SplashScreen />
+        </Animated.View>
+      </View>
     );
   }
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={styles.container}>
       <StatusBar barStyle="dark-content" />
-      <SafeAreaView style={styles.container}>
-        <BTCSearchScreen />
-      </SafeAreaView>
+      {/* A tap that no button or input takes puts the keyboard away. This wraps
+          the safe area so that the strip above the input counts too. */}
+      <Pressable
+        style={styles.container}
+        onPress={() => Keyboard.dismiss()}
+        accessible={false}
+      >
+        <SafeAreaView
+          style={styles.container}
+          edges={['top', 'left', 'right']}
+        >
+          <BTCSearchScreen />
+        </SafeAreaView>
+      </Pressable>
     </SafeAreaProvider>
   );
 }
@@ -87,24 +102,10 @@ function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: BACKGROUND_COLOR,
   },
-  splashContainer: {
+  splash: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  splashLogo: {
-    width: 200,
-    height: 200,
-    marginBottom: 20,
-  },
-  splashText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333333',
-    textAlign: 'center',
   },
 });
 

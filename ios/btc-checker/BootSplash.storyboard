@@ -17,16 +17,32 @@
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="SplashBurst" translatesAutoresizingMaskIntoConstraints="NO" id="bUr-St-0Bg">
+                                <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                            </imageView>
                             <imageView autoresizesSubviews="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="BootSplashLogo-65cb07" translatesAutoresizingMaskIntoConstraints="NO" id="3lX-Ut-9ad">
-                                <rect key="frame" x="87.5" y="233.5" width="200" height="200"/>
+                                <rect key="frame" x="52.5" y="198.5" width="270" height="270"/>
                                 <accessibility key="accessibilityConfiguration">
                                     <accessibilityTraits key="traits" image="YES" notEnabled="YES"/>
                                 </accessibility>
                             </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="WDH BTC" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="nAm-eL-aBl">
+                                <rect key="frame" x="0.0" y="461.5" width="375" height="41"/>
+                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="34"/>
+                                <color key="textColor" red="0.29019607843137257" green="0.070588235294117646" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                         <color key="backgroundColor" name="BootSplashBackground-65cb07"/>
                         <constraints>
+                            <constraint firstItem="bUr-St-0Bg" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="b1T-oP-0aa"/>
+                            <constraint firstItem="bUr-St-0Bg" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="b2L-eA-0bb"/>
+                            <constraint firstItem="bUr-St-0Bg" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="b3B-oT-0cc"/>
+                            <constraint firstItem="bUr-St-0Bg" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="b4T-rA-0dd"/>
+                            <constraint firstItem="nAm-eL-aBl" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="centerY" constant="128" id="n1T-oP-0ee"/>
+                            <constraint firstItem="nAm-eL-aBl" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="n2L-eA-0ff"/>
+                            <constraint firstItem="nAm-eL-aBl" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="n3T-rA-0gg"/>
                             <constraint firstItem="3lX-Ut-9ad" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="Fh9-Fy-1nT"/>
                             <constraint firstItem="3lX-Ut-9ad" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="nvB-Ic-PnI"/>
                         </constraints>
@@ -38,9 +54,10 @@
         </scene>
     </scenes>
     <resources>
-        <image name="BootSplashLogo-65cb07" width="200" height="200"/>
+        <image name="BootSplashLogo-65cb07" width="270" height="270"/>
+        <image name="SplashBurst" width="2000" height="2000"/>
         <namedColor name="BootSplashBackground-65cb07">
-            <color red="1.00000000000000" green="1.00000000000000" blue="1.00000000000000" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.96862745098039216" green="0.57647058823529407" blue="0.10196078431372549" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>
 </document>
