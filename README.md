@@ -209,3 +209,7 @@ src/
 ## License
 
 This project is licensed under the MIT License.
+
+## Website
+
+`website/` is https://btc.workingdevshero.com. Merging a change to it into `main` publishes it.
