@@ -84,26 +84,30 @@ export const BalanceModal: React.FC<BalanceModalProps> = ({
             </View>
 
             {/* USD Balance */}
-            <View style={styles.balanceCard}>
-              <View style={styles.balanceHeader}>
-                <Icon name="attach-money" size={24} color="#4CAF50" />
-                <Text style={styles.balanceLabel}>USD Value</Text>
+            {balanceData.usdBalance !== null && (
+              <View style={styles.balanceCard}>
+                <View style={styles.balanceHeader}>
+                  <Icon name="attach-money" size={24} color="#4CAF50" />
+                  <Text style={styles.balanceLabel}>USD Value</Text>
+                </View>
+                <Text style={styles.usdAmount}>
+                  {formatUSD(balanceData.usdBalance)}
+                </Text>
               </View>
-              <Text style={styles.usdAmount}>
-                {formatUSD(balanceData.usdBalance)}
-              </Text>
-            </View>
+            )}
 
             {/* Current BTC Price */}
-            <View style={styles.priceCard}>
-              <View style={styles.balanceHeader}>
-                <Icon name="trending-up" size={24} color="#2196F3" />
-                <Text style={styles.balanceLabel}>BTC/USD Rate</Text>
+            {balanceData.usdPrice !== null && (
+              <View style={styles.priceCard}>
+                <View style={styles.balanceHeader}>
+                  <Icon name="trending-up" size={24} color="#2196F3" />
+                  <Text style={styles.balanceLabel}>BTC/USD Rate</Text>
+                </View>
+                <Text style={styles.priceAmount}>
+                  {formatUSD(balanceData.usdPrice)}
+                </Text>
               </View>
-              <Text style={styles.priceAmount}>
-                {formatUSD(balanceData.usdBalance / balanceData.btcBalance)}
-              </Text>
-            </View>
+            )}
           </View>
         ) : (
           <View style={styles.errorContainer}>

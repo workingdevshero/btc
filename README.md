@@ -1,4 +1,4 @@
-# BTC Balance Checker
+# WDH BTC
 
 A React Native application for checking Bitcoin addresses using mempool.space API with local search history.
 
@@ -28,7 +28,7 @@ A React Native application for checking Bitcoin addresses using mempool.space AP
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd btc-checker
+cd btc
 ```
 
 2. Install dependencies:
@@ -160,6 +160,7 @@ The app supports scanning:
 - **Direct Bitcoin addresses** (plain text QR codes)
 - **Bitcoin protocol URLs** (bitcoin:ADDRESS format)
 - **Payment URIs** (bitcoin:ADDRESS?amount=X format)
+- **bc1 addresses in capitals** (BITCOIN:BC1Q... format)
 
 When scanning, the app will:
 - Extract the Bitcoin address from the QR code
@@ -190,13 +191,21 @@ The app validates the following Bitcoin address formats:
 ```
 src/
 ├── components/
-│   └── BTCSearchScreen.tsx    # Main screen component
+│   ├── BTCSearchScreen.tsx    # Main screen component
+│   ├── BalanceModal.tsx       # Balance sheet for one address
+│   ├── EmptyState.tsx         # Shown while there is no search history
+│   └── SplashScreen.tsx       # The burst, the hero and the name
 ├── types/
 │   └── index.ts              # TypeScript type definitions
 └── utils/
     ├── btcValidation.ts      # Bitcoin address validation
+    ├── qrCode.ts             # Reads the address from a scanned QR code
     └── storage.ts           # AsyncStorage wrapper for search history
 ```
+
+The picture in the empty state comes from the splash logo. `node scripts/make-empty-state-art.mjs` makes it again.
+
+`node scripts/make-splash-art.mjs` draws the splash screen, for the app and for the iOS launch screen. Android 12 and later only allow one color and an icon while an app starts, so there the burst appears once the app has loaded.
 
 ## Contributing
 
